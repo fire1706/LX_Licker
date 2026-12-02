@@ -1,0 +1,90 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 20% 98%;
+    --foreground: 224 71.4% 4.1%;
+    --card: 210 20% 100%;
+    --card-foreground: 224 71.4% 4.1%;
+    --popover: 210 20% 100%;
+    --popover-foreground: 224 71.4% 4.1%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 20% 98%;
+    --secondary: 210 20% 94%;
+    --secondary-foreground: 224 71.4% 4.1%;
+    --muted: 210 20% 94%;
+    --muted-foreground: 215.4 16.3% 44%;
+    --accent: 210 20% 94%;
+    --accent-foreground: 224 71.4% 4.1%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 20% 98%;
+    --border: 215 20.2% 90%;
+    --input: 215 20.2% 90%;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 0.5rem;
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 75% 60%;
+    --chart-5: 340 85% 65%;
+
+    --border-bronze: 25 77% 39%;
+    --border-silver: 240 5% 75%;
+    --border-gold: 45 93% 50%;
+    --border-diamond: 198 93% 60%;
+    --border-master: 270 93% 60%;
+  }
+ 
+  .dark {
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 240 4.8% 9.8%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 10% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 45 100% 51%;
+    --primary-foreground: 240 10% 3.9%;
+    --secondary: 0 0% 14.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 14.9%;
+    --muted-foreground: 0 0% 63.9%;
+    --accent: 0 0% 14.9%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 4 90% 58%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 14.9%;
+    --input: 0 0% 14.9%;
+    --ring: 45 100% 51%;
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 75% 60%;
+    --chart-5: 340 85% 65%;
+
+    --border-bronze: 25 77% 45%;
+    --border-silver: 240 5% 80%;
+    --border-gold: 45 93% 55%;
+    --border-diamond: 198 93% 65%;
+    --border-master: 270 93% 65%;
+  }
+}
+ 
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+    .border-bronze { border-color: hsl(var(--border-bronze)); }
+    .border-silver { border-color: hsl(var(--border-silver)); }
+    .border-gold { border-color: hsl(var(--border-gold)); }
+    .border-diamond { border-color: hsl(var(--border-diamond)); }
+    .border-master { border-color: hsl(var(--border-master)); }
+}

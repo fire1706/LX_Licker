@@ -1,0 +1,106 @@
+/* Big-screen (TV) and print styles for tournament boards and the /tv kiosk. */
+
+.tv-root {
+  /* Lets the boards size their text from the space they get (cqw/cqh units). */
+  container-type: size;
+}
+
+.tv-fit {
+  container-type: size;
+}
+
+/* Print preview (?print=1): light palette even when the app theme is dark. */
+.tv-light {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 0%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 0%;
+  --muted: 0 0% 93%;
+  --muted-foreground: 0 0% 30%;
+  --border: 0 0% 55%;
+  --primary: 221 83% 38%;
+  --primary-foreground: 0 0% 100%;
+  --accent: 0 0% 93%;
+  color-scheme: light;
+}
+
+/* Slow drift so nothing stays on exactly the same pixels for hours (burn-in). */
+@keyframes tv-drift {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(6px, -4px); }
+  50%  { transform: translate(-4px, 6px); }
+  75%  { transform: translate(-6px, -3px); }
+  100% { transform: translate(0, 0); }
+}
+.tv-drift {
+  animation: tv-drift 240s ease-in-out infinite;
+}
+
+@keyframes tv-progress {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.tv-progress {
+  transform-origin: left center;
+  animation-name: tv-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes tv-fade-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.tv-panel-enter {
+  animation: tv-fade-in 700ms ease-out both;
+}
+
+@keyframes tv-pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.tv-live-dot {
+  animation: tv-pulse-dot 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv-drift, .tv-live-dot { animation: none; }
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 8mm;
+  }
+  html, body {
+    background: #fff !important;
+  }
+  /* Force a light palette, whatever theme the screen used. */
+  .tv-root, .tv-root.dark {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 0%;
+    --muted: 0 0% 93%;
+    --muted-foreground: 0 0% 30%;
+    --border: 0 0% 55%;
+    --primary: 221 83% 38%;
+    --primary-foreground: 0 0% 100%;
+    background: #fff !important;
+    color: #000 !important;
+    width: 281mm !important;
+    height: 194mm !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  .tv-no-print {
+    display: none !important;
+  }
+  .tv-root * {
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
