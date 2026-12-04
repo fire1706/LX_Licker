@@ -28,13 +28,64 @@ Phones must be on the same Wi-Fi/network as the host PC (not a guest Wi-Fi or
 mobile data). Some office Wi-Fi networks stop devices from talking to each other;
 then ask IT to allow it.
 
-### QR code for phones
+### Connect phones: three ways
 
-At startup the window shows a QR code: scan it with a phone's camera to open the
-app. The same QR code is on the **Connect a phone** page in the menu (`/connect`,
-handy when the app runs in the background) and in the corner of the TV screen
-(`/tv`). The office (Wi-Fi/private) address comes first; if it doesn't open on
-the phone, the page lists the PC's other addresses.
+The **Connect a phone** page in the menu (`/connect`) has one tab per way of
+connecting, each with its QR code to scan with the phone's camera:
+
+| Way | When to use it | What phones do |
+|---|---|---|
+| **Office Wi-Fi** | The PC and the phones are on the same Wi-Fi/network, and that network lets devices talk to each other (not a guest Wi-Fi) | Scan and play |
+| **PC hotspot** | The PC is on a guest Wi-Fi. The PC creates its own Wi-Fi with Windows' *Mobile hotspot* (up to 8 phones) | Scan QR 1 to join the PC's Wi-Fi, then QR 2 to open the app |
+| **From anywhere** | A public link is set up (see [Public link](#public-link-from-anywhere)): works on any network, mobile data included, with HTTPS | Scan and play |
+
+All three work at the same time and use the same data: a match recorded one way
+shows up everywhere. The startup window and the TV screen (`/tv`) show the QR
+code of the default way: **Admin → Settings → QR code shown first** (Auto = the
+public link if set, else the hotspot when it's on, else the office Wi-Fi).
+
+A phone treats each address as a separate app: add it to the home screen from the
+address people will use every day (the public link if there is one).
+
+**PC hotspot.** On the PC running the app: *Settings → Network & internet →
+Mobile hotspot* → **On**, and turn off *Power saving* there (otherwise Windows
+switches it off when no phone is connected). To turn it on automatically when the
+app starts, add `HOTSPOT_AUTOSTART=true` to `.env.local`. The Connect page reads
+the hotspot's name and password from Windows and shows a QR code that joins it.
+Some Wi-Fi cards can't share while connected to Wi-Fi: Windows then says so on
+the Mobile hotspot page. Run `allow-phones.bat` once (firewall).
+
+## Public link (from anywhere)
+
+A [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/)
+gives the app an internet address such as `https://kicker.yourcompany.com`. The PC
+connects outwards to Cloudflare, so it works on a guest Wi-Fi and nothing has to be
+opened on the network. It's free, and HTTPS comes with it (full app install on
+phones). Ask IT first: the app becomes reachable from the internet, and the
+company's domain must be managed in Cloudflare (or use a domain of your own).
+
+1. In the [Cloudflare dashboard](https://one.dash.cloudflare.com): *Networks →
+   Tunnels → Create a tunnel* → *Cloudflared* → name it `kicker` → choose
+   **Windows** and copy the token from the command shown (the long text starting
+   with `ey`).
+2. On the PC running the app, in PowerShell in the app folder:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\setup-public-link.ps1 -Token <token>
+   ```
+
+   It installs Cloudflare's `cloudflared` (with winget) and runs the tunnel as a
+   Windows service that starts with the PC.
+3. Back in the dashboard, in the tunnel → *Public hostname*: subdomain `kicker`,
+   your domain, service **HTTP** `localhost:3000`.
+4. **Restrict access to colleagues** (strongly recommended: without it anyone who
+   finds the address can record matches): *Access → Applications → Add an
+   application → Self-hosted*, the same hostname, and a policy *Allow* → *Emails
+   ending in* `@yourcompany.com`. People then log in once with a code sent to
+   their work email. Set the session duration to 1 month so phones stay logged in.
+5. In the app: **Admin → Settings → Public link** = `https://kicker.yourcompany.com`.
+
+To remove it: `setup-public-link.ps1 -Remove`, then clear the setting.
 
 ### TV mode
 
@@ -103,11 +154,11 @@ Open **Admin** in the menu (`/admin`) and enter `ADMIN_PASSWORD`. Every admin
 action is checked on the server and recorded in the audit log.
 
 - **Settings** — season length, match target score, notification webhook (URL
-  and type: Microsoft Teams or Slack), and the weekly
-  summary day/time. A value saved here overrides the variable of the same name
+  and type: Microsoft Teams or Slack), the weekly
+  summary day/time, the public link and which QR code is shown first. A value saved here overrides the variable of the same name
   in `.env.local` (`SEASON_LENGTH_MONTHS`, `MATCH_TARGET_SCORE`,
   `NOTIFY_WEBHOOK_URL`, `NOTIFY_WEBHOOK_TYPE`, `WEEKLY_SUMMARY_DAY`,
-  `WEEKLY_SUMMARY_TIME`); clear the field to fall back to `.env.local` or the
+  `WEEKLY_SUMMARY_TIME`, `PUBLIC_URL`, `CONNECT_DEFAULT`); clear the field to fall back to `.env.local` or the
   default. Code reads them with `getSetting(key, envFallback, default)` from
   `src/lib/settings.ts`, so saved values apply without a restart.
 - **Merge players** — pick the duplicate and the player to keep. A preview shows
@@ -210,11 +261,12 @@ In `.env.local` (not shared/committed — contains the password):
 
 | Setting | Meaning | Example |
 |---|---|---|
-| `DB_DIR` | Local folder with the live database | `C:/KickerData` |
+| `DB_DIR` | Local folder with the live database (empty = the `data` folder next to the app) | `C:/KickerData` |
 | `BACKUP_DIR` | Google Drive folder (path or share link) for the copy (empty = off) | `G:/My Drive/Kicker` or `https://drive.google.com/drive/folders/…` |
 | `ADMIN_PASSWORD` | Unlocks the admin page and profile editing | (choose one) |
 | `PORT` | Port to serve on, default 3000 | `3000` |
-| `SEASON_LENGTH_MONTHS`, `MATCH_TARGET_SCORE`, `NOTIFY_WEBHOOK_URL`, `NOTIFY_WEBHOOK_TYPE`, `WEEKLY_SUMMARY_DAY`, `WEEKLY_SUMMARY_TIME` | Defaults for the [admin page](#admin-page) settings (a value saved there wins) | `3`, `10`, ... |
+| `HOTSPOT_AUTOSTART` | `true` = turn on the Windows Mobile hotspot when the app starts | `true` |
+| `SEASON_LENGTH_MONTHS`, `MATCH_TARGET_SCORE`, `NOTIFY_WEBHOOK_URL`, `NOTIFY_WEBHOOK_TYPE`, `WEEKLY_SUMMARY_DAY`, `WEEKLY_SUMMARY_TIME`, `PUBLIC_URL`, `CONNECT_DEFAULT` | Defaults for the [admin page](#admin-page) settings (a value saved there wins) | `3`, `10`, ... |
 
 Use forward slashes in paths. WSL-style paths like `/mnt/c/KickerData` are
 also accepted on Windows. Restart the app after changing `.env.local`

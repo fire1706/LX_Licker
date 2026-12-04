@@ -43,14 +43,8 @@ if ($needsBuild) {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-$ips = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
-    Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' -and $_.PrefixOrigin -ne 'WellKnown' } |
-    Select-Object -ExpandProperty IPAddress
-
 Write-Host ''
-Write-Host 'Kicker app is starting. Open it from any PC or phone on the office network:' -ForegroundColor Green
-Write-Host "   $($scheme)://$($env:COMPUTERNAME):$port"
-foreach ($ip in $ips) { Write-Host "   $($scheme)://${ip}:$port" }
+Write-Host 'Kicker app is starting. The QR code and addresses for phones appear below in a moment.' -ForegroundColor Green
 Write-Host "On this PC: $($scheme)://localhost:$port"
 Write-Host 'Keep this window open. Close it (or press Ctrl+C) to stop the app.'
 Write-Host ''

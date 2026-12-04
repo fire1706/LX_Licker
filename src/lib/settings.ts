@@ -114,6 +114,28 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
     })),
   },
   {
+    key: 'PUBLIC_URL',
+    label: 'Public link (from anywhere)',
+    description:
+      'Internet address of this app through a tunnel (e.g. Cloudflare Tunnel), like https://kicker.yourcompany.com. Shown as the "From anywhere" QR code. Leave empty if there is none.',
+    type: 'url',
+    defaultValue: '',
+  },
+  {
+    key: 'CONNECT_DEFAULT',
+    label: 'QR code shown first',
+    description:
+      'Which way to connect the TV screen, the startup window and the Connect page show first. Auto: the public link if set, else the hotspot when it is on, else the office Wi-Fi.',
+    type: 'select',
+    defaultValue: 'auto',
+    options: [
+      { value: 'auto', label: 'Auto' },
+      { value: 'public', label: 'From anywhere (public link)' },
+      { value: 'hotspot', label: 'PC hotspot' },
+      { value: 'wifi', label: 'Office Wi-Fi / network' },
+    ],
+  },
+  {
     key: 'WEEKLY_SUMMARY_TIME',
     label: 'Weekly summary time',
     description: 'Local time (24h, HH:MM) of the weekly summary.',

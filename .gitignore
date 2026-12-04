@@ -50,3 +50,6 @@ tsconfig.tsbuildinfo
 
 # Windows service files (install-service.ps1)
 /service/
+
+# Claude Code temporary work copies
+.claude/worktrees/
